@@ -153,6 +153,16 @@ class PathTest extends TestCase
             });
     }
 
+    public function testResolveFilePath()
+    {
+        $this->assertSame(
+            '/innmind/#/',
+            Path::file('/innmind/')
+                ->resolve(Path::file('#/'))
+                ->toString(),
+        );
+    }
+
     public static function resolutions(): array
     {
         return [

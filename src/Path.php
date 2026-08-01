@@ -16,6 +16,7 @@ abstract class Path
      */
     final private function __construct(
         private string $value,
+        private bool $file,
         private ?\WeakReference $parsed,
     ) {
     }
@@ -55,7 +56,7 @@ abstract class Path
         }
 
         if ($path instanceof RelativePath) {
-            return new RelativePath($value, null);
+            return new RelativePath($value, false, null);
         }
 
         // For some paths the parsing removes chars leading to the parsing
@@ -63,10 +64,10 @@ abstract class Path
         // But since we don't use the parsed string, to avoid using encoded
         // strings, then the relative path is returned as an absolute one.
         if ($value[0] !== '/') {
-            return new RelativePath($value, null);
+            return new RelativePath($value, false, null);
         }
 
-        return new AbsolutePath($value, null);
+        return new AbsolutePath($value, false, null);
     }
 
     /**
@@ -91,7 +92,7 @@ abstract class Path
         }
 
         if ($path instanceof RelativePath) {
-            return new RelativePath($value, null);
+            return new RelativePath($value, true, null);
         }
 
         // For some paths the parsing removes chars leading to the parsing
@@ -99,10 +100,10 @@ abstract class Path
         // But since we don't use the parsed string, to avoid using encoded
         // strings, then the relative path is returned as an absolute one.
         if ($value[0] !== '/') {
-            return new RelativePath($value, null);
+            return new RelativePath($value, true, null);
         }
 
-        return new AbsolutePath($value, null);
+        return new AbsolutePath($value, true, null);
     }
 
     /**
@@ -111,7 +112,7 @@ abstract class Path
     #[\NoDiscard]
     final public static function none(): self
     {
-        return new AbsolutePath('', null);
+        return new AbsolutePath('', false, null);
     }
 
     /**
@@ -134,11 +135,11 @@ abstract class Path
 
         if ($path[0] === '/') {
             /** @psalm-suppress ImpureMethodCall */
-            return new AbsolutePath($path, \WeakReference::create($parsed));
+            return new AbsolutePath($path, false, \WeakReference::create($parsed));
         }
 
         /** @psalm-suppress ImpureMethodCall */
-        return new RelativePath($path, \WeakReference::create($parsed));
+        return new RelativePath($path, false, \WeakReference::create($parsed));
     }
 
     /**
@@ -151,7 +152,7 @@ abstract class Path
 
         return match ($path) {
             '' => self::none(),
-            default => new RelativePath($path, $self->parsed),
+            default => new RelativePath($path, false, $self->parsed),
         };
     }
 
@@ -177,16 +178,16 @@ abstract class Path
         }
 
         if ($this->directory()) {
-            return self::of($this->toString().$path->toString());
+            return $this->doResolve($this->toString().$path->toString());
         }
 
         $parent = \dirname($this->toString());
 
         if ($parent === '/') {
-            return self::of('/'.$path->toString());
+            return $this->doResolve('/'.$path->toString());
         }
 
-        return self::of($parent.'/'.$path->toString());
+        return $this->doResolve($parent.'/'.$path->toString());
     }
 
     #[\NoDiscard]
@@ -205,5 +206,14 @@ abstract class Path
     final public function toString(): string
     {
         return $this->value === '' ? '/' : $this->value;
+    }
+
+    private function doResolve(string $path): self
+    {
+        if ($this->file) {
+            return self::file($path);
+        }
+
+        return self::of($path);
     }
 }
