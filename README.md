@@ -1,6 +1,6 @@
 # Url
 
-[![Build Status](https://github.com/Innmind/Url/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Innmind/Url/actions/workflows/ci.yml)
+[![Build Status](https://github.com/Innmind/Url/actions/workflows/ci.yml/badge.svg)](https://github.com/Innmind/Url/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/innmind/url/branch/develop/graph/badge.svg)](https://codecov.io/gh/innmind/url)
 [![Type Coverage](https://shepherd.dev/github/innmind/url/coverage.svg)](https://shepherd.dev/github/innmind/url)
 
