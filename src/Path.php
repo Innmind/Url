@@ -71,6 +71,42 @@ abstract class Path
 
     /**
      * @psalm-pure
+     *
+     * Unlike self::of() it accepts paths containing a '?' or a '#'
+     */
+    #[\NoDiscard]
+    final public static function file(string $value): self
+    {
+        if ($value === '') {
+            throw new \DomainException;
+        }
+
+        try {
+            // this variable is here to keep a reference to the underlying
+            // parsed object
+            $url = Url::of($value);
+            $path = $url->path();
+        } catch (\Exception) {
+            throw new \DomainException($value);
+        }
+
+        if ($path instanceof RelativePath) {
+            return new RelativePath($value, null);
+        }
+
+        // For some paths the parsing removes chars leading to the parsing
+        // thinking the path is absolute when the specified one is relative.
+        // But since we don't use the parsed string, to avoid using encoded
+        // strings, then the relative path is returned as an absolute one.
+        if ($value[0] !== '/') {
+            return new RelativePath($value, null);
+        }
+
+        return new AbsolutePath($value, null);
+    }
+
+    /**
+     * @psalm-pure
      */
     #[\NoDiscard]
     final public static function none(): self

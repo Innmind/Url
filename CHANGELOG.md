@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- `Innmind\Url\Path::file()` to create file paths that can contain otherwise invalid characters `?` and `#`
+
 ## 5.3.2 - 2026-06-21
 
 ### Fixed
