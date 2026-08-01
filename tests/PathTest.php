@@ -13,6 +13,7 @@ use Innmind\BlackBox\{
     PHPUnit\BlackBox,
     PHPUnit\Framework\TestCase,
     PHPUnit\Framework\Attributes\DataProvider,
+    Set,
 };
 
 class PathTest extends TestCase
@@ -129,6 +130,36 @@ class PathTest extends TestCase
         );
         $this->assert()->throws(
             static fn() => Path::of('a?b#c'),
+        );
+    }
+
+    public function testFilePath(): BlackBox\Proof
+    {
+        $char = Set::either(
+            Set::integers()->between(33, 46),
+            Set::integers()->between(48, 91),
+            Set::integers()->between(93, 127),
+        )->map(\chr(...));
+
+        return $this
+            ->forAll(Set::either(
+                $char,
+                $char->map(static fn($char) => $char.'/'),
+                $char->map(static fn($char) => '/'.$char.'/'),
+                $char->map(static fn($char) => '/'.$char),
+            ))
+            ->prove(function($path) {
+                $this->assertSame($path, Path::file($path)->toString());
+            });
+    }
+
+    public function testResolveFilePath()
+    {
+        $this->assertSame(
+            '/innmind/#/',
+            Path::file('/innmind/')
+                ->resolve(Path::file('#/'))
+                ->toString(),
         );
     }
 
