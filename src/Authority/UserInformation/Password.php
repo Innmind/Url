@@ -113,7 +113,7 @@ final class Password
             throw new \DomainException('Password cannot be specified without a user');
         }
 
-        return $user->toString().':'.(string) $this->value->getValue();
+        return $user->toString().':'.$this->value->getValue();
     }
 
     #[\NoDiscard]
